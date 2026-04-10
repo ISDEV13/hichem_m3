@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from database import get_db
-from models_orm import Pret, Personne
-from models_formulaire import PretCreate, PretRead
+from orm_models import Pret, Personne
+from schemas import PretCreate, PretRead
 
 router = APIRouter(prefix="/prets", tags=["Prêts"])
 

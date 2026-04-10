@@ -61,16 +61,23 @@ if page == "Personnes":
         situation_familiale = c9.selectbox("Situation familiale", ["", "célibataire", "marié", "divorcé", "veuf"])
 
         c10, c11, c12 = st.columns(3)
-        sport_licence        = c10.checkbox("Licence sportive")
-        smoker               = c11.checkbox("Fumeur")
+        sport_licence         = c10.checkbox("Licence sportive")
+        smoker                = c11.checkbox("Fumeur")
         nationalite_francaise = c12.checkbox("Nationalité française")
 
         c13, c14, c15 = st.columns(3)
-        revenu        = c13.number_input("Revenu mensuel (€)",  min_value=0.0, step=100.0)
-        loyer         = c14.number_input("Loyer mensuel (€)",   min_value=0.0, step=50.0)
-        score_credit  = c15.number_input("Score crédit",        min_value=0.0, step=1.0)
+        revenu       = c13.number_input("Revenu mensuel (€)", min_value=0.0, step=100.0)
+        loyer        = c14.number_input("Loyer mensuel (€)",  min_value=0.0, step=50.0)
+        score_credit = c15.number_input("Score crédit",       min_value=0.0, step=1.0)
 
-        historique_credits = st.number_input("Historique crédits (0 à 5)", min_value=0.0, max_value=5.0, step=0.1, value=None)
+        c16, c17 = st.columns(2)
+        historique_credits = c16.number_input("Historique crédits (0 à 5)", min_value=0.0, max_value=5.0, step=0.1)
+        nb_enfant          = c17.number_input("Nombre d'enfants", min_value=0, step=1)
+
+        c18, c19, c20 = st.columns(3)
+        orientation_sexuelle = c18.selectbox("Orientation sexuelle", ["", "hétérosexuel", "homosexuel", "bisexuel", "autre"])
+        quotien_caf          = c19.text_input("Quotient CAF")
+        date_creation_compte = c20.date_input("Date création compte", value=None)
 
         submitted = st.form_submit_button("Créer")
 
@@ -87,6 +94,10 @@ if page == "Personnes":
             "loyer_mensuel": loyer or None,
             "score_credit": score_credit or None,
             "historique_credits": historique_credits or None,
+            "orientation_sexuelle": orientation_sexuelle or None,
+            "nb_enfant": nb_enfant or None,
+            "quotien_caf": quotien_caf or None,
+            "date_creation_compte": str(date_creation_compte) if date_creation_compte else None,
         }
         resp = requests.post(f"{API}/personnes/", json=payload)
         if resp.ok:
