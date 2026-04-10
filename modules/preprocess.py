@@ -68,8 +68,8 @@ CATEGORICAL_COLS = [
     "nationalité_francaise",
 ]
 
-# Colonnes à exclure des features (identifiants et cible)
-COLS_TO_DROP = ["nom", "prenom", "montant_pret"]
+# Colonnes à exclure des features (identifiants, cible et colonnes discriminatoires)
+COLS_TO_DROP = ["nom", "prenom", "montant_pret", "orientation_sexuelle"]
 TARGET_COL   = "montant_pret"
 
 

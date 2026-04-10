@@ -20,7 +20,8 @@ def print_data(dico: dict, exp_name: str = "exp 1") -> None:
 
 # ── Courbes d'entraînement ────────────────────────────────────────────────────
 
-def draw_loss(history, title: str = "Courbes de Loss et Val Loss") -> None:
+def draw_loss(history, title: str = "Courbes de Loss et Val Loss",
+              save_path: str = "loss_curve.png") -> None:
     plt.figure(figsize=(10, 6))
     plt.plot(history.history["loss"],     label="Loss (Entraînement)")
     plt.plot(history.history["val_loss"], label="Val Loss (Validation)", linestyle="--")
@@ -30,6 +31,8 @@ def draw_loss(history, title: str = "Courbes de Loss et Val Loss") -> None:
     plt.legend()
     plt.grid(True)
     plt.tight_layout()
+    plt.savefig(save_path, dpi=150)
+    print(f"Courbe de loss sauvegardée → {save_path}")
     plt.show()
 
 

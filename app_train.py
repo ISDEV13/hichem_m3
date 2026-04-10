@@ -11,8 +11,10 @@
 #    6. Tracé des courbes de loss
 # =============================================================================
 
+import numpy as np
+
 from modules.load_data     import load_from_db
-from modules.preprocess    import preprocessing, split
+from modules.preprocess    import preprocessing, split, clean_data
 from modules.evaluate      import evaluate_performance
 from modules.visualisation import print_data, draw_loss
 from models.nn_model       import create_nn_model, train_model, model_predict
@@ -26,7 +28,12 @@ from tensorflow.keras.callbacks import EarlyStopping
 df = load_from_db()
 
 
-# ── 2. PRÉTRAITEMENT ──────────────────────────────────────────────────────────
+# ── 2. NETTOYAGE ──────────────────────────────────────────────────────────────
+
+df = clean_data(df)
+
+
+# ── 3. PRÉTRAITEMENT ──────────────────────────────────────────────────────────
 
 X, y, preprocessor = preprocessing(df)
 
@@ -36,7 +43,20 @@ X, y, preprocessor = preprocessing(df)
 X_train, X_test, y_train, y_test = split(X, y)
 
 
-# ── 4. ENTRAÎNEMENT ───────────────────────────────────────────────────────────
+# ── 4. BASELINE (avant entraînement) ─────────────────────────────────────────
+# Prédire la moyenne de y_train pour tout le monde = performance sans apprentissage.
+
+baseline_pred_train = np.full_like(y_train, fill_value=y_train.mean(), dtype=float)
+baseline_pred_test  = np.full_like(y_test,  fill_value=y_train.mean(), dtype=float)
+
+perf_baseline_train = evaluate_performance(y_train, baseline_pred_train)
+perf_baseline_test  = evaluate_performance(y_test,  baseline_pred_test)
+
+print_data(perf_baseline_train, exp_name="Baseline — Train")
+print_data(perf_baseline_test,  exp_name="Baseline — Test")
+
+
+# ── 5. ENTRAÎNEMENT ───────────────────────────────────────────────────────────
 # EarlyStopping arrête l'entraînement si val_loss ne s'améliore plus pendant
 # 5 époques consécutives, et restaure les meilleurs poids automatiquement.
 
@@ -57,21 +77,25 @@ model, history = train_model(
 )
 
 
-# ── 5. ÉVALUATION ET SUIVI MLFLOW ─────────────────────────────────────────────
-# Les métriques sont loguées dans MLflow pour pouvoir comparer les runs.
+# ── 6. ÉVALUATION ET SUIVI MLFLOW ─────────────────────────────────────────────
 
 with mlflow.start_run(run_name="entrainement"):
 
-    # Prédictions sur train et test
     y_pred_train = model_predict(model, X_train)
     y_pred_test  = model_predict(model, X_test)
 
-    # Calcul des métriques
     perf_train = evaluate_performance(y_train, y_pred_train)
     perf_test  = evaluate_performance(y_test,  y_pred_test)
 
-    # Envoi vers MLflow
     mlflow.log_metrics({
+        # Baseline
+        "baseline_mse_train": perf_baseline_train["MSE"],
+        "baseline_mae_train": perf_baseline_train["MAE"],
+        "baseline_r2_train":  perf_baseline_train["R2"],
+        "baseline_mse_test":  perf_baseline_test["MSE"],
+        "baseline_mae_test":  perf_baseline_test["MAE"],
+        "baseline_r2_test":   perf_baseline_test["R2"],
+        # Après entraînement
         "mse_train": perf_train["MSE"],
         "mae_train": perf_train["MAE"],
         "r2_train":  perf_train["R2"],
@@ -80,11 +104,10 @@ with mlflow.start_run(run_name="entrainement"):
         "r2_test":   perf_test["R2"],
     })
 
-    # Affichage console
-    print_data(perf_train, exp_name="Train")
-    print_data(perf_test,  exp_name="Test")
+    print_data(perf_train, exp_name="Après entraînement — Train")
+    print_data(perf_test,  exp_name="Après entraînement — Test")
 
 
-# ── 6. COURBES DE LOSS ────────────────────────────────────────────────────────
+# ── 7. COURBES DE LOSS ────────────────────────────────────────────────────────
 
 draw_loss(history)
